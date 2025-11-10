@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🍀 오늘의 바이오 운세</title>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(135deg, #ecfdf5, #eef2ff, #fff1f2);
+      font-family: 'Noto Sans KR', sans-serif;
+      color: #065f46;
+      text-align: center;
+    }
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 2rem;
+    }
+    button {
+      font-size: 4rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    button:hover { transform: scale(1.1); }
+    button:active { transform: scale(0.95); }
+    .toast {
+      position: fixed;
+      bottom: 5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.9);
+      color: #374151;
+      padding: 1rem 1.5rem;
+      border-radius: 1rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      max-width: 90vw;
+      font-size: 1rem;
+      line-height: 1.6;
+      backdrop-filter: blur(8px);
+    }
+    footer {
+      position: fixed;
+      bottom: 1rem;
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <h1>오늘의 바이오 운세</h1>
+  <button id="btn">🍀</button>
+  <div id="toast" class="toast" style="display:none;"></div>
+  <footer>© 학산여자고등학교 글로벌바이오시스템부 1학년 제작</footer>
+
+  <script>
+    const who = [
+      "세포처럼 생명력 넘치는 당신", "햇살 아래 싱그러운 잎사귀 같은 당신", "생명을 사랑하는 당신",
+      "호기심 많은 실험가 같은 당신", "새로운 발견을 즐기는 당신", "배려 깊은 연구자 같은 당신",
+      "자연과 조화를 이루는 당신", "성실한 과학자 같은 당신", "작은 것에서도 아름다움을 보는 당신",
+      "성장을 멈추지 않는 당신"
+    ];
+    const signals = [
+      "새로운 아이디어가", "행운의 실험 결과가", "멋진 영감이", "성공의 데이터가", "기분 좋은 흐름이",
+      "건강한 에너지가", "평온한 하루가", "빛나는 가능성이", "따뜻한 미소가", "작은 성취가"
+    ];
+    const actions = [
+      "당신의 마음속에 자랍니다", "당신의 하루를 채웁니다", "오늘을 반짝이게 합니다", "당신의 노력에 응답합니다",
+      "생명처럼 자라납니다", "긍정의 빛으로 퍼집니다", "당신에게 다가옵니다"
+    ];
+    const nudges = [
+      "오늘은 잠시 쉬어가며 숨을 고르세요 — 생명도 휴식이 필요하니까요",
+      "작은 관찰이 큰 발견으로 이어집니다",
+      "당신의 호기심은 세상을 밝히는 빛이에요",
+      "미소는 가장 따뜻한 에너지입니다",
+      "자연의 리듬에 귀 기울여 보세요",
+      "오늘의 노력은 내일의 성장으로 이어집니다",
+      "삶은 실험처럼, 시도하고 배우면 됩니다",
+      "당신의 마음은 이미 충분히 건강합니다",
+      "작은 성공도 생명의 신호예요",
+      "오늘 하루, 생명처럼 부드럽게 살아가세요"
+    ];
+    const outcomes = [
+      "생명력 있는 하루가 됩니다", "마음이 평화로워집니다", "자신감이 피어납니다", "긍정적인 에너지가 넘칩니다",
+      "새로운 기회가 찾아옵니다", "모든 일이 조화롭게 이어집니다", "좋은 영감이 떠오릅니다",
+      "삶이 한층 풍요로워집니다", "행운이 함께합니다", "자연처럼 따뜻한 하루가 됩니다"
+    ];
+    const closers = ["🍀", "🌿", "🧬", "🌸", "✨", "💫"];
+    const templates = [
+      (w,s,a,n,o)=>`${w}에게 ${s} ${a}. ${n}. 그래서 ${o}.`,
+      (w,s,a,n,o)=>`${s} ${a} — ${w}, ${n}. 덕분에 ${o}.`,
+      (w,s,a,n,o)=>`${w}, ${n}. 오늘은 ${s.toLowerCase()} ${a.toLowerCase()}… ${o}`,
+      (w,s,a,n,o)=>`${w}의 하루에 ${s} ${a}. ${o}`
+    ];
+    const rand = (arr)=>arr[Math.floor(Math.random()*arr.length)];
+    function buildFortunes(count=1000){
+      const made=new Set();
+      while(made.size<count){
+        const sentence = rand(templates)(rand(who), rand(signals), rand(actions), rand(nudges), rand(outcomes)) + ' ' + rand(closers);
+        made.add(sentence);
+      }
+      return Array.from(made);
+    }
+    function shuffle(a){const arr=a.slice();for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+    let deck=shuffle(buildFortunes(1000));
+
+    const btn=document.getElementById('btn');
+    const toast=document.getElementById('toast');
+    btn.addEventListener('click',()=>{
+      if(deck.length===0){deck=shuffle(buildFortunes(1000));}
+      const next=deck.shift();
+      toast.textContent=next;
+      toast.style.display='block';
+    });
+  </script>
+</body>
+</html>
